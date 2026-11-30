@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>محاضرتي فين؟</title>
+<style>
+body{margin:0;font-family:system-ui,Tahoma,Arial,sans-serif;background:#faf8f6;color:#251f21;line-height:1.7}
+main{max-width:640px;margin:0 auto;padding:20px}
+h1{font-size:28px;margin:8px 0 0}
+h2{font-size:20px;margin:28px 0 6px}
+.sub{color:#585254;margin:0 0 16px}
+.card{background:#fff;border:1px solid #eae9ea;border-radius:12px;padding:12px 14px;margin:8px 0}
+.next{border-color:#73a89a;border-width:2px}
+.row{display:flex;justify-content:space-between;gap:12px}
+.name{font-weight:600}
+.room{font-weight:600;color:#3d7a6b;white-space:nowrap}
+.who{color:#585254;font-size:14px}
+.note{background:#f4efec;border-radius:12px;padding:12px 14px;font-size:14px;margin-top:24px}
+a{color:#251f21}
+</style>
+</head>
+<body>
+<main>
+<h1>محاضرتي فين؟</h1>
+<p class="sub">تجارة عربي، الفرقة الرابعة، إدارة أعمال</p>
+
+<h2 id="nexttitle">الجاية عليك</h2>
+<div id="next"></div>
+
+<div id="days"></div>
+
+<h2>الجداول الرسمية</h2>
+<p><a href="https://www.kfs.edu.eg/com/pdf/15920261452643.pdf">جدول المحاضرات (ملف الكلية، الصفحة 6)</a></p>
+<p><a href="https://www.kfs.edu.eg/com/pdf/111020261494231.pdf">جدول السكاشن (ملف الكلية، الصفحة 5)</a></p>
+<p><a href="https://kfs.edu.eg/com/archieve.aspx">أرشيف أخبار الكلية</a></p>
+
+<div class="note">
+الصفحة دي مش تابعة للكلية ولا لجامعة كفر الشيخ. الجداول مأخوذة من ملفات الكلية المنشورة وتم فحصها يوم 30 نوفمبر 2026 (الفصل الدراسي الأول 2026/2027). لو الكلية غيرت حاجة، الجدول الرسمي هو اللي يمشي. جدول امتحانات نهاية الترم لسه ما اتنشرش.
+</div>
+</main>
+
+<script>
+// ===== البيانات: عدّل هنا بس =====
+// day: 0 الأحد، 3 الأربعاء، 4 الخميس
+// start و end بنظام 24 ساعة (14 يعني 2 الظهر)
+var SLOTS = [
+  {day:0,start:8,end:11,course:"الإدارة الاستراتيجية",who:"أ.د/ عبدالعزيز مرزوق",room:"مدرج 604",kind:"محاضرة"},
+  {day:0,start:11,end:14,course:"نظريات التنظيم",who:"أ.م.د/ ممدوح عبدالفتاح",room:"مدرج 604",kind:"محاضرة"},
+  {day:0,start:14,end:17,course:"إدارة الجودة",who:"د/ منى السنديوني",room:"مدرج 604",kind:"محاضرة"},
+  {day:3,start:8,end:11,course:"بحوث التسويق",who:"أ.د/ ايناس العباسي",room:"قاعة 509",kind:"محاضرة"},
+  {day:3,start:11,end:14,course:"بحوث العمليات الإدارية",who:"د/ اسامة الطبلاوي",room:"قاعة 509",kind:"محاضرة"},
+  {day:3,start:14,end:17,course:"نظم المعلومات الإدارية",who:"أ.م.د/ سهام نبيل",room:"قاعة 509",kind:"محاضرة"},
+  {day:4,start:9,end:10,course:"إدارة الجودة",who:"أ/ ايمان الامام، أ/ الاء جمال",room:"قاعة 521",kind:"سكشن"},
+  {day:4,start:10,end:11,course:"بحوث التسويق",who:"أ/ ابتهال سمير",room:"قاعة 521",kind:"سكشن"},
+  {day:4,start:11,end:12,course:"بحوث العمليات الإدارية",who:"أ/ ايمان الامام، أ/ مى الشرقاوى",room:"قاعة 521",kind:"سكشن"},
+  {day:4,start:12,end:13,course:"الإدارة الاستراتيجية",who:"أ/ ايمان الامام، أ/ ابتهال سمير",room:"قاعة 521",kind:"سكشن"},
+  {day:4,start:13,end:14,course:"نظم المعلومات الإدارية",who:"أ/ مى الشرقاوى",room:"قاعة 521",kind:"سكشن"}
+];
+// ===== نهاية البيانات =====
+
+var DAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+
+function hourText(h){
+  var x = h % 12 === 0 ? 12 : h % 12;
+  return x + (h < 12 ? " ص" : " م");
+}
+function rangeText(s){ return "من " + hourText(s.start) + " إلى " + hourText(s.end); }
+
+function cairoNow(){
+  var p = new Intl.DateTimeFormat("en-US",{timeZone:"Africa/Cairo",weekday:"short",hour:"numeric",minute:"numeric",hourCycle:"h23"}).formatToParts(new Date());
+  var o = {};
+  p.forEach(function(x){ o[x.type] = x.value; });
+  return {
+    day: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(o.weekday),
+    min: Number(o.hour) * 60 + Number(o.minute)
+  };
+}
+
+function pick(now, afterSlot){
+  var best = null, bestScore = 1e12, live = false;
+  SLOTS.forEach(function(s){
+    if (s === afterSlot) return;
+    var ahead = (s.day - now.day + 7) % 7;
+    if (ahead === 0 && now.min >= s.end * 60) ahead = 7;
+    var isLive = ahead === 0 && now.min >= s.start * 60;
+    var score = isLive ? -1e6 + s.start : ahead * 1440 + s.start * 60 - now.min;
+    if (score < bestScore){ bestScore = score; best = {slot:s, ahead:ahead, live:isLive}; }
+  });
+  return best;
+}
+
+function whenText(r){
+  if (r.ahead === 0) return "النهاردة";
+  if (r.ahead === 1) return "بكرة";
+  return "يوم " + DAYS[r.slot.day];
+}
+
+function cardHtml(s, line, cls){
+  return '<div class="card ' + (cls || "") + '"><div class="row"><span class="name">' + s.kind + " " + s.course +
+    '</span><span class="room">' + s.room + '</span></div><div class="who">' + line + "</div></div>";
+}
+
+var now = cairoNow();
+var n = pick(now, null);
+document.getElementById("nexttitle").textContent = n.live ? "شغالة دلوقتي" : "الجاية عليك";
+var html = cardHtml(n.slot, whenText(n) + " (" + DAYS[n.slot.day] + ") " + rangeText(n.slot) + "، " + n.slot.who, "next");
+if (n.live){
+  var m = pick({day:now.day, min:n.slot.end * 60}, n.slot);
+  html += '<p class="sub">بعدها:</p>' + cardHtml(m.slot, whenText(m) + " (" + DAYS[m.slot.day] + ") " + rangeText(m.slot), "");
+}
+html += '<p class="sub">الوقت بتوقيت القاهرة. مفيش محاضرات ولا سكاشن الاثنين والثلاثاء والجمعة والسبت.</p>';
+document.getElementById("next").innerHTML = html;
+
+var titles = {0:"الأحد (محاضرات)",3:"الأربعاء (محاضرات)",4:"الخميس (سكاشن)"};
+var out = "";
+[0,3,4].forEach(function(d){
+  out += "<h2>" + titles[d] + "</h2>";
+  SLOTS.filter(function(s){ return s.day === d; }).forEach(function(s){
+    out += cardHtml(s, rangeText(s) + "، " + s.who, "");
+  });
+});
+document.getElementById("days").innerHTML = out;
+</script>
+</body>
+</html>
