@@ -42,6 +42,13 @@ a{color:var(--teal)}
 .tasks{margin:8px 0 0;padding:0 20px 0 0;font-size:15px}
 .tasks li{margin:6px 0}
 .due{color:var(--ink2);font-size:13px}
+
+.daybox{background:linear-gradient(135deg,#ecfdf9,#fff);border:2px solid var(--teal2);border-radius:18px;padding:6px 12px 12px;margin:18px 0;box-shadow:0 8px 22px rgba(20,184,166,.12)}
+.daybox h2{margin:10px 0 4px}
+.daybox .card{margin:8px 0}
+
+.next{background:linear-gradient(135deg,#fdf3dd,#fff8e8);border:2px solid var(--gold);box-shadow:0 8px 22px rgba(201,151,59,.28)}
+.next .room{background:var(--gold)}
 </style>
 </head>
 <body>
@@ -114,9 +121,18 @@ var EXAMS = [
 // {t:"عنوان الجزء", p:"الشرح هنا"}
 // التكليفات والبحوث: ضيفها في tasks بالشكل ده (due اختياري، سيبه فاضي لو مفيش ميعاد):
 // {t:"اسم التكليف", due:"ميعاد التسليم لو فيه"}
+// المقرر المطلوب والملغي: ضيفه في plan بالشكل ده: {c:"الفصل", s:"الحالة"}
 var SUBJECTS = [
-  {id:"strategy",name:"الإدارة الاستراتيجية",sections:[],tasks:[]},
-  {id:"orgtheory",name:"نظريات التنظيم",sections:[],tasks:[]},
+  {id:"strategy",name:"الإدارة الاستراتيجية",sections:[],tasks:[],plan:[
+    {c:"الفصل الأول", s:"الملغي منه: النشأة والمعوقات"},
+    {c:"الفصل الثاني", s:"كله معانا"},
+    {c:"الفصل الثالث", s:"ملغي، ما عدا المدخل الوظيفي و7S معانا"},
+    {c:"الفصل الرابع", s:"كله معانا"},
+    {c:"الفصل الخامس", s:"كله معانا ما عدا العوامل المؤثرة في تحديد الغايات والأهداف، ومراجعة واختبار الغايات"}
+  ]},
+  {id:"orgtheory",name:"نظريات التنظيم",sections:[],tasks:[
+    {t:"كويز رقم (2) على المنصة (Moodle)", due:"الجمعة 4 ديسمبر، 6:00 م"}
+  ]},
   {id:"quality",name:"إدارة الجودة",sections:[],tasks:[]},
   {id:"mktresearch",name:"بحوث التسويق",sections:[],tasks:[
     {t:"دراسة استطلاعية", due:"الأربعاء 2 ديسمبر، المحاضرة 9:30 ص، قاعة 509"},
@@ -189,10 +205,11 @@ document.getElementById("next").innerHTML = html;
 var titles = {0:"الأحد (محاضرات)",3:"الأربعاء (محاضرات)",4:"الخميس (سكاشن)"};
 var out = "";
 [0,3,4].forEach(function(d){
-  out += "<h2>" + titles[d] + "</h2>";
+  out += '<div class="daybox"><h2>' + titles[d] + "</h2>";
   SLOTS.filter(function(s){ return s.day === d; }).forEach(function(s){
     out += cardHtml(s, rangeText(s) + "، " + s.who, "");
   });
+  out += "</div>";
 });
 document.getElementById("days").innerHTML = out;
 
@@ -233,6 +250,12 @@ function showRoute(){
   var box = document.getElementById("subject");
   if (!sub){ home.style.display = ""; box.style.display = "none"; return; }
   var h = '<div class="hero"><h1>' + sub.name + '</h1><p class="sub">شرح المادة</p></div><a class="back" href="#">&rarr; رجوع</a>';
+  if (sub.plan && sub.plan.length > 0){
+    h += "<h2>المقرر المطلوب والملغي</h2>";
+    sub.plan.forEach(function(p){
+      h += '<div class="card"><div class="row"><span class="name">' + p.c + "</span></div><div class=\"who\">" + p.s + "</div></div>";
+    });
+  }
   if (sub.tasks.length > 0){
     h += "<h2>التكليفات والبحوث</h2>" + tasksList(sub);
   }
