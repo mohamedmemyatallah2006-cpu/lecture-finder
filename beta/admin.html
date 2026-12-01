@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شاشة الليدر - محاضرتي فين؟</title>
+<link rel="manifest" href="admin.webmanifest">
+<meta name="theme-color" content="#0f766e">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAADZUlEQVR4nO3dMW6cRRiA4Q2C2lyBM0SioqJIw0GgSrpwBko6LkKTgooKiTNwBfo0FO6CHe/+r9fzzep5Ssv/7Gjm1ShS/lm/unv/9gRHfbF6AuxNQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiL5cvUEns1XH/745Ccf33y/ZCYPGj69w27kBPr/9jz2wyWGT6+4hYA+sxMTNmn49KLtA3pyD9Zu0vDpddsHxFoCIhEQiYBIBEQiIBIBkQiIZOX/hX345u8+yA8v9UHHvMz03vzzOo5wmBOIREAkAiIREImASAREIiASAZEIiGT7gH7/8S7+wlUNn163fUCnz+7BhO15gen9+8uvzzLOAbcQ0OmRnZhQz73h0ytu52Lh8P0YPr3DbuQEYhUBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEhWvg/07U9/Lvx0noUTiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQycZfrvD1z+8u+v3zvwNlx5FX2fUEunQnzn9kx5EX2jKgw8v65IM7jrzWlgExh4BIBEQiIBIBkQiIREAkAiIREImASAREIiCSLQM6/JLDkw/uOPJaWwZ0OrSsZz6y48gLvbp7/3bVZ89fnY2seutj1xOIIQREIiASAZEIiERAJAIiERCJm6kP+Ou37y4a+fzvK3YzdYrr3fK8tJ7zH3EzdYrr3fI8UM+ZD7qZCg8QEImASAREIiASAZEIiERAJAIiERCJgEgERLJlQNe75Xn4D0k/+aCbqbNc75bngYbOfOQmb6Zu/ELZ9Rb3en/Qfn4Ql9r1BGIIAZEIiERAJAIiERCJgEhWBjT8wspGFq6kE4hkcUAOoW7tGjqBSNYH5BAqlq/e+oBOA1ZhUxPWbURApxlrsZchKzYloNOYFdnCnLVa+U31j7m9l2ae0Zx07k0M6J6MPjEtnXtzA2ILg/4NxI4ERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREMl/PCasz5xGOMAAAAAASUVORK5CYII=">
+<meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f7f5;color:#14302c;font-family:Cairo,system-ui,Tahoma,sans-serif;font-size:16px}
+.wrap{max-width:480px;margin:0 auto;padding:12px 12px 90px}
+.card{background:#fff;border:1px solid #e1ebe7;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px rgba(15,118,110,.07)}
+h1{font-size:20px;margin:6px 0 2px}
+.sub{color:#5b6f6b;font-size:14px;margin-bottom:12px}
+label{display:block;font-size:13px;font-weight:700;color:#5b6f6b;margin:8px 0 4px}
+input,textarea,select{width:100%;border:1px solid #e1ebe7;border-radius:10px;padding:10px 12px;font-size:16px;font-family:inherit;color:#14302c;background:#fff}
+textarea{min-height:90px}
+button{font-family:inherit;cursor:pointer}
+.btn{width:100%;background:#0f766e;color:#fff;border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:800}
+.btn:disabled{opacity:.5}
+.sm{background:#fff;color:#0f766e;border:1px solid #0f766e;border-radius:20px;padding:8px 14px;font-size:14px;font-weight:700;white-space:nowrap}
+.del{color:#a33;border-color:#e6c9c9}
+.chip{border:1px solid #e1ebe7;background:#fff;color:#5b6f6b;border-radius:20px;padding:6px 12px;font-size:14px;font-weight:700;margin:6px 0 0 6px}
+.chip.on{background:#0f766e;color:#fff;border-color:#0f766e}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.tabs{display:flex;border-bottom:1px solid #e1ebe7;margin-bottom:12px}
+.tabs button{flex:1;border:0;background:none;padding:10px 4px;font-size:14px;font-weight:800;color:#5b6f6b;border-bottom:3px solid transparent}
+.tabs button.on{color:#14302c;border-bottom-color:#c9973b}
+.err{color:#a33;font-size:14px;margin-top:8px}
+.ok{color:#0f766e;font-size:14px}
+.muted{color:#5b6f6b;font-size:13px}
+.line{font-size:15px;font-weight:800}
+.savebar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e1ebe7;padding:10px 12px}
+.savebar>div{max-width:480px;margin:0 auto}
+.flex1{flex:1;min-width:0}
+.ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grp{font-size:14px;font-weight:800;color:#0f766e;margin:14px 0 6px}
+.toast{position:fixed;bottom:80px;right:50%;transform:translateX(50%);background:#14302c;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;font-weight:700;z-index:9}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="card">جاري التحميل...</div></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore, collection, doc, getDocs, setDoc, writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const CONFIG = {
+  apiKey: "AIzaSyDor8MpxmgrwN4hphn06T2lb5y1ist1xX8",
+  authDomain: "lecture-finder.firebaseapp.com",
+  projectId: "lecture-finder",
+  storageBucket: "lecture-finder.firebasestorage.app",
+  messagingSenderId: "153701391403",
+  appId: "1:153701391403:web:dd2d597bbb0d0819055e6e"
+};
+const OWNER_UID = "gkyKkXNvooVSqrLpJSBAeoLr0LH2";
+const DAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+
+// بيانات الفرقة الرابعة الحالية (للاستيراد مرة واحدة)
+const SEED_SLOTS = [
+  {day:0,start:9,end:11,course:"الإدارة الاستراتيجية",teacher:"أ.د/ عبدالعزيز مرزوق",room:"مدرج 604",kind:"محاضرة"},
+  {day:0,start:11,end:12,course:"نظريات التنظيم",teacher:"أ.م.د/ ممدوح عبدالفتاح",room:"مدرج 604",kind:"محاضرة"},
+  {day:0,start:12.5,end:13.5,course:"إدارة الجودة",teacher:"د/ منى السنديوني",room:"مدرج 604",kind:"محاضرة"},
+  {day:3,start:9.5,end:11,course:"بحوث التسويق",teacher:"أ.د/ ايناس العباسي",room:"قاعة 509",kind:"محاضرة"},
+  {day:3,start:11,end:12,course:"بحوث العمليات الإدارية",teacher:"د/ اسامة الطبلاوي",room:"قاعة 509",kind:"محاضرة"},
+  {day:3,start:12,end:13,course:"نظم المعلومات الإدارية",teacher:"أ.م.د/ سهام نبيل",room:"قاعة 509",kind:"محاضرة"},
+  {day:4,start:9,end:10,course:"إدارة الجودة",teacher:"أ/ ايمان الامام، أ/ الاء جمال",room:"قاعة 521",kind:"سكشن"},
+  {day:4,start:10,end:11,course:"بحوث التسويق",teacher:"أ/ ابتهال سمير",room:"قاعة 521",kind:"سكشن"},
+  {day:4,start:11,end:12,course:"بحوث العمليات الإدارية",teacher:"أ/ ايمان الامام، أ/ مى الشرقاوى",room:"قاعة 521",kind:"سكشن"},
+  {day:4,start:12,end:13,course:"الإدارة الاستراتيجية",teacher:"أ/ ايمان الامام، أ/ ابتهال سمير",room:"قاعة 521",kind:"سكشن"},
+  {day:4,start:13,end:14,course:"نظم المعلومات الإدارية",teacher:"أ/ مى الشرقاوى",room:"قاعة 521",kind:"سكشن"}
+];
+const SEED_SUBJECTS = [
+  {id:"strategy",name:"الإدارة الاستراتيجية",order:1,sections:[],plan:[
+    {c:"الفصل الأول",s:"الملغي منه: النشأة والمعوقات"},
+    {c:"الفصل الثاني",s:"كله معانا"},
+    {c:"الفصل الثالث",s:"ملغي، ما عدا المدخل الوظيفي و7S معانا"},
+    {c:"الفصل الرابع",s:"كله معانا"},
+    {c:"الفصل الخامس",s:"كله معانا ما عدا العوامل المؤثرة في تحديد الغايات والأهداف، ومراجعة واختبار الغايات"}]},
+  {id:"orgtheory",name:"نظريات التنظيم",order:2,sections:[],plan:[]},
+  {id:"quality",name:"إدارة الجودة",order:3,sections:[],plan:[]},
+  {id:"mktresearch",name:"بحوث التسويق",order:4,sections:[],plan:[]},
+  {id:"or",name:"بحوث العمليات الإدارية",order:5,sections:[],plan:[]},
+  {id:"mis",name:"نظم المعلومات الإدارية",order:6,sections:[],plan:[]}
+];
+const SEED_TASKS = [
+  {subjectId:"orgtheory",title:"كويز رقم (2) على المنصة",open:"الجمعة 27 نوفمبر، 6:00 م",due:"الجمعة 4 ديسمبر، 6:00 م",link:"https://www.kfs-book.com/mod/assign/view.php?id=3161",linkLabel:"فتح الكويز"},
+  {subjectId:"mktresearch",title:"دراسة استطلاعية",due:"الأربعاء 2 ديسمبر، المحاضرة 9:30 ص، قاعة 509"},
+  {subjectId:"mktresearch",title:"منتج فيه مشكلة في السوق (منتج الطلب عليه قليل في السوق)",due:"الأربعاء 2 ديسمبر، المحاضرة 9:30 ص، قاعة 509"},
+  {subjectId:"mktresearch",title:"أسباب عزوف المصريين عن الشاي المثلج",due:"الأربعاء 2 ديسمبر، المحاضرة 9:30 ص، قاعة 509"}
+];
+
+const app = initializeApp(CONFIG);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const root = document.getElementById("app");
+
+let user = null, classes = [], cls = null;
+let data = null; // {slots, tasks, subjects}
+let origIds = {slots:[], tasks:[], subjects:[]};
+let tab = "slots", openId = null, dirty = false, msg = "", busy = false;
+
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const uid = () => "n" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+const h2t = h => { h = Number(h) || 0; const H = Math.floor(h), M = Math.round((h - H) * 60); return String(H).padStart(2,"0") + ":" + String(M).padStart(2,"0"); };
+const t2h = t => { const p = String(t || "0:0").split(":"); return (+p[0]) + (+p[1] || 0) / 60; };
+const short = h => { const t = h2t(h); return t.replace(/^0/, ""); };
+
+function toast(t){ const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+function friendly(e){
+  const c = (e && e.code) || "";
+  if (c.includes("invalid-credential") || c.includes("wrong-password") || c.includes("user-not-found") || c.includes("invalid-email")) return "الإيميل أو الباسورد غلط";
+  if (c.includes("too-many")) return "محاولات كتير. استنى شوية وجرب تاني";
+  if (c.includes("permission-denied")) return "مفيش صلاحية للتعديل ده على الحساب ده";
+  if (c.includes("unauthorized-domain")) return "الدومين مش مضاف في Authorized domains في فايربيز";
+  if (c.includes("network")) return "النت واقف. جرب تاني";
+  return "حصل خطأ: " + (c || (e && e.message) || "");
+}
+
+async function loadClasses(){
+  const snap = await getDocs(collection(db, "classes"));
+  classes = [];
+  snap.forEach(d => { const x = d.data() || {}; classes.push({id:d.id, name:x.name || d.id, leaders:x.leaders || [], order:x.order || 0}); });
+  classes.sort((a,b) => a.order - b.order);
+  const mine = classes.filter(c => isOwner() || c.leaders.includes(user.uid));
+  classes = mine;
+  cls = classes[0] || null;
+}
+const isOwner = () => user && user.uid === OWNER_UID;
+
+async function loadData(){
+  data = {slots:[], tasks:[], subjects:[]};
+  if (!cls) return;
+  const names = ["slots","tasks","subjects"];
+  const res = await Promise.all(names.map(n => getDocs(collection(db, "classes", cls.id, n))));
+  names.forEach((n, i) => { res[i].forEach(d => data[n].push(Object.assign({_id:d.id}, d.data()))); origIds[n] = data[n].map(x => x._id); });
+  data.slots.sort((a,b) => (a.day - b.day) || (a.start - b.start));
+  data.subjects.sort((a,b) => (a.order||0) - (b.order||0));
+  dirty = false;
+}
+
+async function createClass(){
+  busy = true; render();
+  try {
+    await setDoc(doc(db, "classes", "y4"), {name:"الفرقة الرابعة", order:1, leaders:[OWNER_UID]});
+    await loadClasses(); await loadData(); msg = "";
+  } catch(e){ msg = friendly(e); }
+  busy = false; render();
+}
+
+async function importSeed(){
+  if (!cls) return;
+  busy = true; render();
+  try {
+    const b = writeBatch(db);
+    SEED_SLOTS.forEach(s => b.set(doc(collection(db, "classes", cls.id, "slots")), s));
+    SEED_SUBJECTS.forEach(s => { const {id, ...rest} = s; b.set(doc(db, "classes", cls.id, "subjects", id), rest); });
+    SEED_TASKS.forEach(t => b.set(doc(collection(db, "classes", cls.id, "tasks")), t));
+    await b.commit();
+    await loadData(); msg = ""; toast("تم استيراد البيانات");
+  } catch(e){ msg = friendly(e); }
+  busy = false; render();
+}
+
+async function save(){
+  busy = true; render();
+  try {
+    const b = writeBatch(db);
+    const base = ["classes", cls.id];
+    const put = (n, arr, clean) => {
+      const keep = new Set();
+      arr.forEach(x => { const id = x._id || uid(); x._id = id; keep.add(id); b.set(doc(db, ...base, n, id), clean(x)); });
+      origIds[n].forEach(id => { if (!keep.has(id)) b.delete(doc(db, ...base, n, id)); });
+    };
+    put("slots", data.slots, x => ({day:+x.day, start:+x.start, end:+x.end, course:x.course || "", teacher:x.teacher || "", room:x.room || "", kind:x.kind || "محاضرة"}));
+    put("tasks", data.tasks, x => { const o = {subjectId:x.subjectId || "", title:x.title || "", due:x.due || ""}; if (x.open) o.open = x.open; if (x.link) { o.link = x.link; o.linkLabel = x.linkLabel || "فتح اللينك"; } return o; });
+    put("subjects", data.subjects, x => ({name:x.name || "", order:+x.order || 0, sections:x.sections || [], plan:x.plan || []}));
+    await b.commit();
+    await loadData(); msg = ""; toast("اتحفظ. الموقع هيتحدث على طول");
+  } catch(e){ msg = friendly(e); toast("ماتحفظش"); }
+  busy = false; render();
+}
+
+function render(){
+  if (!user) { renderLogin(); return; }
+  let h = '<div class="card row" style="background:#ecfdf9;border-color:#14b8a6"><div><div class="line">' + esc(cls ? cls.name : "مفيش فرقة") + '</div><div class="muted">' + esc(user.email || "") + '</div></div><button class="sm" id="out">خروج</button></div>';
+  if (msg) h += '<div class="card err">' + esc(msg) + '</div>';
+  if (!cls) {
+    if (isOwner()) h += '<div class="card"><div class="line">لسه مفيش فرقة</div><div class="muted" style="margin:6px 0 12px">دوس مرة واحدة عشان تعمل الفرقة الرابعة.</div><button class="btn" id="mk" ' + (busy ? "disabled" : "") + '>إنشاء الفرقة الرابعة</button></div>';
+    else h += '<div class="card">حسابك مش متضاف على فرقة. كلم صاحب الموقع.</div>';
+    root.innerHTML = h; bind(); return;
+  }
+  if (!data.slots.length && !data.subjects.length && isOwner()) {
+    h += '<div class="card"><div class="line">الفرقة فاضية</div><div class="muted" style="margin:6px 0 12px">دوس مرة واحدة عشان يتنقل جدولك الحالي والتكليفات والمواد.</div><button class="btn" id="imp" ' + (busy ? "disabled" : "") + '>استيراد البيانات الحالية</button></div>';
+  }
+  h += '<div class="tabs"><button data-t="slots" class="' + (tab==="slots"?"on":"") + '">المحاضرات</button><button data-t="tasks" class="' + (tab==="tasks"?"on":"") + '">التكليفات</button><button data-t="subjects" class="' + (tab==="subjects"?"on":"") + '">الشرح</button></div>';
+  if (tab === "slots") h += renderSlots();
+  else if (tab === "tasks") h += renderTasks();
+  else h += renderSubjects();
+  h += '<div class="savebar"><div><button class="btn" id="save" ' + ((busy || !dirty) ? "disabled" : "") + '>' + (busy ? "جاري الحفظ..." : (dirty ? "حفظ التعديلات" : "مفيش تعديلات")) + '</button></div></div>';
+  root.innerHTML = h; bind();
+}
+
+function renderLogin(){
+  root.innerHTML = '<div class="card" style="margin-top:20px"><h1>دخول الليدر</h1><div class="sub">محاضرتي فين؟</div>' +
+    '<label>الإيميل</label><input id="em" type="email" inputmode="email" autocomplete="username" dir="ltr">' +
+    '<label>الباسورد</label><input id="pw" type="password" autocomplete="current-password" dir="ltr">' +
+    '<div style="height:14px"></div><button class="btn" id="go" ' + (busy ? "disabled" : "") + '>دخول</button>' +
+    (msg ? '<div class="err">' + esc(msg) + '</div>' : '') + '</div>';
+  document.getElementById("go").onclick = async () => {
+    const e = document.getElementById("em").value.trim(), p = document.getElementById("pw").value;
+    if (!e || !p) { msg = "اكتب الإيميل والباسورد"; renderLogin(); return; }
+    busy = true; msg = ""; renderLogin();
+    try { await signInWithEmailAndPassword(auth, e, p); } catch(err){ msg = friendly(err); busy = false; renderLogin(); }
+  };
+}
+
+function renderSlots(){
+  let h = '<div class="muted" style="margin-bottom:8px">' + data.slots.length + ' صف. دوس «تعديل» على الصف اللي عايز تغيره.</div>';
+  data.slots.forEach(s => {
+    const open = openId === s._id;
+    h += '<div class="card"><div class="row"><div class="flex1"><div class="line">' + DAYS[s.day] + ' · <bdi dir="ltr">' + short(s.start) + '–' + short(s.end) + '</bdi></div><div class="muted ell">' + esc(s.course || "بدون اسم") + ' · ' + esc(s.room || "بدون قاعة") + ' · ' + esc(s.kind) + '</div></div><button class="sm" data-open="' + s._id + '">' + (open ? "تم" : "تعديل") + '</button></div>';
+    if (open) {
+      h += '<div style="border-top:1px solid #e1ebe7;margin-top:12px;padding-top:6px"><label>اليوم</label><div>' +
+        [6,0,1,2,3,4,5].map(d => '<button class="chip ' + (+s.day === d ? "on" : "") + '" data-day="' + d + '" data-id="' + s._id + '">' + DAYS[d] + '</button>').join("") + '</div>' +
+        '<div class="row"><div class="flex1"><label>من</label><input type="time" data-f="start" data-id="' + s._id + '" value="' + h2t(s.start) + '"></div><div class="flex1"><label>إلى</label><input type="time" data-f="end" data-id="' + s._id + '" value="' + h2t(s.end) + '"></div></div>' +
+        fld("المادة", "course", s) + fld("الدكتور", "teacher", s) + fld("القاعة", "room", s) +
+        '<label>النوع</label><div>' + ["محاضرة","سكشن"].map(k => '<button class="chip ' + (s.kind === k ? "on" : "") + '" data-kind="' + k + '" data-id="' + s._id + '">' + k + '</button>').join("") + '</div>' +
+        '<div style="margin-top:12px"><button class="sm del" data-rm="' + s._id + '">حذف الصف</button></div></div>';
+    }
+    h += '</div>';
+  });
+  h += '<button class="sm" style="width:100%;padding:12px" id="addslot">+ إضافة صف</button>';
+  return h;
+}
+const fld = (l, f, o) => '<label>' + l + '</label><input data-f="' + f + '" data-id="' + o._id + '" value="' + esc(o[f]) + '">';
+
+function renderTasks(){
+  let h = '<div class="muted" style="margin-bottom:8px">التكليفات والكويزات حسب المادة.</div>';
+  if (!data.subjects.length) return h + '<div class="card">مفيش مواد. أضف المواد من تاب «الشرح» الأول.</div>';
+  data.subjects.forEach(su => {
+    const list = data.tasks.filter(t => t.subjectId === su._id);
+    h += '<div class="grp">' + esc(su.name) + '</div>';
+    list.forEach(t => {
+      h += '<div class="card"><label>اسم التكليف</label><input data-f="title" data-id="' + t._id + '" data-c="tasks" value="' + esc(t.title) + '">' +
+        '<label>الميعاد</label><input data-f="due" data-id="' + t._id + '" data-c="tasks" value="' + esc(t.due) + '">' +
+        '<label>لينك (لو فيه)</label><input dir="ltr" data-f="link" data-id="' + t._id + '" data-c="tasks" value="' + esc(t.link) + '" placeholder="https://">' +
+        '<div style="margin-top:10px"><button class="sm del" data-rmtask="' + t._id + '">حذف</button></div></div>';
+    });
+    h += '<button class="sm" data-addtask="' + su._id + '">+ تكليف في ' + esc(su.name) + '</button>';
+  });
+  return h;
+}
+
+function renderSubjects(){
+  let h = '<div class="muted" style="margin-bottom:8px">اسم المادة، والمطلوب والملغي منها (سطر لكل فصل بالشكل: الفصل | المطلوب).</div>';
+  data.subjects.forEach(su => {
+    const plan = (su.plan || []).map(p => p.c + " | " + p.s).join("\n");
+    h += '<div class="card"><label>اسم المادة</label><input data-f="name" data-id="' + su._id + '" data-c="subjects" value="' + esc(su.name) + '">' +
+      '<label>المقرر (اختياري)</label><textarea data-plan="' + su._id + '" placeholder="الفصل الأول | كله معانا">' + esc(plan) + '</textarea>' +
+      '<div style="margin-top:10px"><button class="sm del" data-rmsub="' + su._id + '">حذف المادة</button></div></div>';
+  });
+  h += '<button class="sm" style="width:100%;padding:12px" id="addsub">+ إضافة مادة</button>';
+  return h;
+}
+
+function find(c, id){ return data[c].find(x => x._id === id); }
+function bind(){
+  const q = (s, fn) => root.querySelectorAll(s).forEach(fn);
+  const o = document.getElementById("out"); if (o) o.onclick = () => signOut(auth);
+  const mk = document.getElementById("mk"); if (mk) mk.onclick = createClass;
+  const im = document.getElementById("imp"); if (im) im.onclick = importSeed;
+  const sv = document.getElementById("save"); if (sv) sv.onclick = save;
+  q("[data-t]", b => b.onclick = () => { tab = b.dataset.t; openId = null; render(); });
+  q("[data-open]", b => b.onclick = () => { openId = openId === b.dataset.open ? null : b.dataset.open; render(); });
+  q("[data-day]", b => b.onclick = () => { find("slots", b.dataset.id).day = +b.dataset.day; dirty = true; render(); });
+  q("[data-kind]", b => b.onclick = () => { find("slots", b.dataset.id).kind = b.dataset.kind; dirty = true; render(); });
+  q("[data-rm]", b => b.onclick = () => { if (!confirm("تحذف الصف ده؟")) return; data.slots = data.slots.filter(x => x._id !== b.dataset.rm); openId = null; dirty = true; render(); });
+  q("[data-rmtask]", b => b.onclick = () => { if (!confirm("تحذف التكليف ده؟")) return; data.tasks = data.tasks.filter(x => x._id !== b.dataset.rmtask); dirty = true; render(); });
+  q("[data-rmsub]", b => b.onclick = () => { if (!confirm("تحذف المادة وتكليفاتها؟")) return; const id = b.dataset.rmsub; data.subjects = data.subjects.filter(x => x._id !== id); data.tasks = data.tasks.filter(x => x.subjectId !== id); dirty = true; render(); });
+  q("[data-addtask]", b => b.onclick = () => { data.tasks.push({_id:uid(), subjectId:b.dataset.addtask, title:"", due:""}); dirty = true; render(); });
+  const as = document.getElementById("addslot"); if (as) as.onclick = () => { const id = uid(); data.slots.push({_id:id, day:0, start:9, end:10, course:"", teacher:"", room:"", kind:"محاضرة"}); openId = id; dirty = true; render(); };
+  const ab = document.getElementById("addsub"); if (ab) ab.onclick = () => { data.subjects.push({_id:uid(), name:"", order:data.subjects.length + 1, sections:[], plan:[]}); dirty = true; render(); };
+  q("input[data-f]", i => i.oninput = () => {
+    const c = i.dataset.c || "slots", x = find(c, i.dataset.id); if (!x) return;
+    const f = i.dataset.f;
+    x[f] = (f === "start" || f === "end") ? t2h(i.value) : i.value;
+    dirty = true;
+    const sv2 = document.getElementById("save"); if (sv2) { sv2.disabled = false; sv2.textContent = "حفظ التعديلات"; }
+  });
+  q("textarea[data-plan]", t => t.oninput = () => {
+    const x = find("subjects", t.dataset.plan);
+    x.plan = t.value.split("\n").map(l => l.trim()).filter(Boolean).map(l => { const p = l.split("|"); return {c:(p[0] || "").trim(), s:(p.slice(1).join("|") || "").trim()}; });
+    dirty = true;
+    const sv2 = document.getElementById("save"); if (sv2) { sv2.disabled = false; sv2.textContent = "حفظ التعديلات"; }
+  });
+}
+
+onAuthStateChanged(auth, async u => {
+  user = u; busy = false;
+  if (!u) { cls = null; data = null; render(); return; }
+  root.innerHTML = '<div class="card">جاري التحميل...</div>';
+  try { await loadClasses(); await loadData(); msg = ""; } catch(e){ msg = friendly(e); data = {slots:[],tasks:[],subjects:[]}; }
+  render();
+});
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
