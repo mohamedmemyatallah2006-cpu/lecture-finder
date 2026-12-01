@@ -230,6 +230,45 @@ var classData = {};
 classData["y4"] = {slots:FALLBACK_SLOTS, subjects:FALLBACK_SUBJECTS, exams:FALLBACK_EXAMS, showExams:false};
 var currentClass = "y4";
 var VIEW = "years", selectedYear = null;
+
+// ===== التنقل بين الشاشات وزرار الرجوع =====
+function lfPush(state){
+  try {
+    var st = {lf:true}, k;
+    for (k in state){ if (Object.prototype.hasOwnProperty.call(state, k)) st[k] = state[k]; }
+    history.pushState(st, "", location.pathname + location.search);
+  } catch(e){}
+}
+function lfBack(){
+  try { history.back(); } catch(e){ VIEW = "years"; selectedYear = null; renderScreens(); }
+}
+function applyState(st){
+  var v = st.view || "years";
+  VIEW = v;
+  selectedYear = st.year || null;
+  var sc = document.getElementById("screen");
+  var home = document.getElementById("home");
+  var subj = document.getElementById("subject");
+  var ch = document.getElementById("changecls");
+  if (v === "home"){
+    if (st.cls) currentClass = st.cls;
+    var c = null;
+    CLASSES.forEach(function(x){ if (x.id === currentClass) c = x; });
+    if (c){ selectedYear = (+c.year) || selectedYear; setHero(clsLabel(c)); }
+    if (sc){ sc.style.display = "none"; sc.innerHTML = ""; }
+    if (home) home.style.display = "";
+    if (ch) ch.style.display = "";
+    renderAll();
+    window.scrollTo(0, 0);
+    return;
+  }
+  if (subj) subj.style.display = "none";
+  if (v === "soon"){ showSoon(st.msg || SOON_DEFAULT, st.sub || "", st.year || 0, true); return; }
+  if (v === "depts" && !selectedYear) selectedYear = 4;
+  renderScreens();
+  window.scrollTo(0, 0);
+}
+
 var YEAR_NAMES = {1:"الفرقة الأولى",2:"الفرقة الثانية",3:"الفرقة الثالثة",4:"الفرقة الرابعة"};
 var YEAR_SUBS = {1:"أهلاً بيك في الكلية",2:"كمّل بحماس",3:"قربت تخلّص",4:"محاسبة وإدارة أعمال"};
 var SOON_DEFAULT = "انتظر التحديث القادم";
@@ -404,7 +443,7 @@ function renderYears(){
        + '<button class="aboutbtn" id="aboutbtn">حول التطبيق ←</button>';
   sc.innerHTML = out;
   var ab = document.getElementById("aboutbtn");
-  if (ab) ab.onclick = function(){ VIEW = "about"; renderScreens(); window.scrollTo(0, 0); };
+  if (ab) ab.onclick = function(){ lfPush({view:"about"}); VIEW = "about"; renderScreens(); window.scrollTo(0, 0); };
   var bs = sc.querySelectorAll("[data-year]");
   for (var i = 0; i < bs.length; i++) bs[i].onclick = (function(b){ return function(){ openYear(+b.getAttribute("data-year")); }; })(bs[i]);
 }
@@ -419,7 +458,7 @@ function renderDepts(){
     out += '<button class="ycard ' + (isAcc ? "dA" : "dM") + '" data-dept="' + i + '"><div class="ico">' + (isAcc ? SVG.chart : SVG.bag) + '</div><div><div class="t">قسم ' + esc(c.deptName) + '</div><div class="d">' + (ready ? "محاضرات وسكاشن" : "الجدول لسه مجهزش") + '</div></div><span class="tag' + (ready ? " ok" : "") + '">' + (ready ? "الجدول جاهز" : "قريبًا") + '</span></button>';
   });
   sc.innerHTML = out;
-  document.getElementById("deptback").onclick = function(){ VIEW = "years"; selectedYear = null; renderScreens(); window.scrollTo(0, 0); };
+  document.getElementById("deptback").onclick = lfBack;
   var bs = sc.querySelectorAll("[data-dept]");
   for (var i = 0; i < bs.length; i++) bs[i].onclick = (function(b){
     return function(){
@@ -434,7 +473,7 @@ function openYear(y){
   selectedYear = y;
   var cs = classesOfYear(y);
   var withDept = cs.filter(function(c){ return (c.deptName || "").trim(); });
-  if (y === 4 || withDept.length > 1){ VIEW = "depts"; renderScreens(); window.scrollTo(0, 0); return; }
+  if (y === 4 || withDept.length > 1){ lfPush({view:"depts", year:y}); VIEW = "depts"; renderScreens(); window.scrollTo(0, 0); return; }
   if (cs.length === 1){
     var c = cs[0];
     if (c.active === false){ showSoon((c.soonMsg || "") || SOON_DEFAULT, YEAR_NAMES[y], y); return; }
@@ -446,6 +485,7 @@ function openClass(id){
   var c = null;
   CLASSES.forEach(function(x){ if (x.id === id) c = x; });
   if (!c) return;
+  lfPush({view:"home", cls:id, year:(+c.year) || 0});
   currentClass = id;
   selectedYear = +c.year || selectedYear;
   try { localStorage.setItem("lf_class", id); } catch(e){}
@@ -455,7 +495,8 @@ function openClass(id){
   renderAll();
   window.scrollTo(0, 0);
 }
-function showSoon(msgText, sub, y){
+function showSoon(msgText, sub, y, noPush){
+  if (!noPush) lfPush({view:"soon", msg:msgText, sub:sub, year:y || 0});
   if (y) selectedYear = y;
   VIEW = "soon";
   var home = document.getElementById("home"), subj = document.getElementById("subject");
@@ -466,7 +507,7 @@ function showSoon(msgText, sub, y){
   setHero(sub || "كلية التجارة");
   sc.style.display = "";
   sc.innerHTML = '<div class="soon"><div class="art">' + SVG.hour + '</div><div class="m">' + esc(msgText) + '</div><div class="n">جدول ' + esc(sub || "الفرقة دي") + ' لسه مجهزش.<br>هيظهر هنا أول ما يتضاف.</div><div class="dots">• • •</div><button class="btnw" id="soonback">رجوع للفرق</button></div>';
-  document.getElementById("soonback").onclick = function(){ VIEW = "years"; selectedYear = null; renderScreens(); window.scrollTo(0, 0); };
+  document.getElementById("soonback").onclick = lfBack;
   window.scrollTo(0, 0);
 }
 
@@ -488,7 +529,7 @@ function renderAbout(){
    + '<div class="abnote">التطبيق ده معمول عشان أي طالب يعرف محاضرته الجاية وقاعتها في ثانية، من غير ما يدور في الجداول. المواعيد بتتحدّث من لوحة المشرف أول بأول.</div>'
    + '<div class="abnote">برمجة وتطوير: محمد ميمي عطاالله<br>مبرمج مساعد: محمد هاني الدويحي</div>'
    + '</div>';
-  document.getElementById("aboutback").onclick = function(){ VIEW = "years"; selectedYear = null; renderScreens(); window.scrollTo(0, 0); };
+  document.getElementById("aboutback").onclick = lfBack;
   window.scrollTo(0, 0);
 }
 
@@ -615,10 +656,11 @@ function startSplash(){
 
 function boot(){
   VIEW = "years"; selectedYear = null;
+  try { history.replaceState({lf:true, view:"years"}, "", location.pathname + location.search); } catch(e){}
   document.getElementById("home").style.display = "none";
   renderScreens();
   var ch = document.getElementById("changecls");
-  if (ch) ch.onclick = function(){ VIEW = "years"; selectedYear = null; renderScreens(); window.scrollTo(0, 0); };
+  if (ch) ch.onclick = lfBack;
   startSplash();
 
   if (!FIREBASE_CONFIG) return;
@@ -638,6 +680,10 @@ function boot(){
 }
 
 window.addEventListener("hashchange", showRoute);
+window.addEventListener("popstate", function(e){
+  if (e.state && e.state.lf){ applyState(e.state); return; }
+  if (VIEW === "home") showRoute();
+});
 boot();
 
 </script>
