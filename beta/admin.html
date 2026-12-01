@@ -39,6 +39,21 @@ button{font-family:inherit;cursor:pointer}
 .ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .grp{font-size:14px;font-weight:800;color:#0f766e;margin:14px 0 6px}
 .toast{position:fixed;bottom:80px;right:50%;transform:translateX(50%);background:#14302c;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;font-weight:700;z-index:9}
+
+.hdr{background:linear-gradient(135deg,#0b5d56,#0f766e 55%,#c9973b 140%);color:#fff;border-radius:0 0 26px 26px;padding:16px 16px 18px;margin:-12px -12px 14px;position:relative;overflow:hidden}
+.hdr:before{content:"";position:absolute;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.1);left:-50px;top:-70px}
+.hdr .line,.hdr .muted{position:relative}.hdr .muted{color:#cfeae4}
+.hdr .sm{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.45)}
+.tabs{gap:6px;border:0;margin-bottom:14px}.tabs button{background:#fff;border-radius:14px;border-bottom:0;padding:11px 2px;color:#5b6f6b}
+.tabs button.on{background:#0f766e;color:#fff;border-bottom-color:transparent;box-shadow:0 4px 10px rgba(15,118,110,.3)}
+.cl{position:relative;border-right:8px solid #0f766e;border-radius:18px}
+.pill{font-size:12px;font-weight:800;border-radius:12px;padding:3px 11px;white-space:nowrap}
+.pill.g{background:#d1fae5;color:#065f46}.pill.y{background:#fef3c7;color:#92400e}
+.tog{display:flex;background:#eee9dc;border-radius:16px;padding:4px;margin:4px 0 2px}
+.tog button{flex:1;border:0;background:none;padding:11px;font-weight:900;font-size:15px;color:#6b6a62;border-radius:12px}
+.tog button.b{background:#f59e0b;color:#fff;box-shadow:0 3px 8px rgba(245,158,11,.4)}
+.tog button.b.g{background:#0f766e;box-shadow:0 3px 8px rgba(15,118,110,.35)}
+.btn{background:linear-gradient(135deg,#0f766e,#14b8a6)}
 </style>
 </head>
 <body>
@@ -123,7 +138,7 @@ function friendly(e){
 async function loadClasses(){
   const snap = await getDocs(collection(db, "classes"));
   const all = [];
-  snap.forEach(d => { const x = d.data() || {}; all.push({id:d.id, name:x.name || d.id, leaders:x.leaders || [], leaderEmails:x.leaderEmails || {}, order:x.order || 0}); });
+  snap.forEach(d => { const x = d.data() || {}; all.push({id:d.id, name:x.name || d.id, leaders:x.leaders || [], leaderEmails:x.leaderEmails || {}, order:x.order || 0, year:(+x.year || 0), deptName:x.deptName || "", active:x.active !== false, soonMsg:x.soonMsg || ""}); });
   all.sort((a,b) => a.order - b.order);
   classes = all.filter(c => isOwner() || c.leaders.includes(user.uid));
   const prev = cls && cls.id;
@@ -143,11 +158,11 @@ async function loadData(){
 }
 
 const DEFAULT_CLASSES = [
-  {id:"y1", name:"الفرقة الأولى", order:1},
-  {id:"y2", name:"الفرقة الثانية", order:2},
-  {id:"y3", name:"الفرقة الثالثة", order:3},
-  {id:"y4acc", name:"الفرقة الرابعة - محاسبة", order:4},
-  {id:"y4", name:"الفرقة الرابعة - إدارة أعمال", order:5}
+  {id:"y1", name:"الفرقة الأولى", order:1, year:1, deptName:"", active:false},
+  {id:"y2", name:"الفرقة الثانية", order:2, year:2, deptName:"", active:false},
+  {id:"y3", name:"الفرقة الثالثة", order:3, year:3, deptName:"", active:false},
+  {id:"y4acc", name:"الفرقة الرابعة · محاسبة", order:4, year:4, deptName:"محاسبة", active:false},
+  {id:"y4", name:"الفرقة الرابعة · إدارة أعمال", order:5, year:4, deptName:"إدارة أعمال", active:true}
 ];
 
 async function run(fn, okMsg){
@@ -159,7 +174,7 @@ async function run(fn, okMsg){
 function createDefaults(){
   return run(async () => {
     const b = writeBatch(db);
-    DEFAULT_CLASSES.forEach(c => b.set(doc(db, "classes", c.id), {name:c.name, order:c.order, leaders:[], leaderEmails:{}}));
+    DEFAULT_CLASSES.forEach(c => b.set(doc(db, "classes", c.id), {name:c.name, order:c.order, year:c.year, deptName:c.deptName, active:c.active, soonMsg:"", leaders:[], leaderEmails:{}}));
     await b.commit();
     await loadClasses();
     cls = classes.find(c => c.id === "y4") || classes[0] || null;
@@ -167,13 +182,15 @@ function createDefaults(){
   }, "اتعملت الفرق");
 }
 
-function addClass(name){
-  name = (name || "").trim();
-  if (!name) { msg = "اكتب اسم الفرقة"; render(); return; }
+function addClass(name, year, dept){
+  name = (name || "").trim(); dept = (dept || "").trim();
+  const y = +year || 4;
+  if (!name && !dept) { msg = "اكتب اسم الفرقة أو القسم"; render(); return; }
   return run(async () => {
     const id = "c" + Math.random().toString(36).slice(2, 8);
     const order = classes.reduce((m, c) => Math.max(m, c.order || 0), 0) + 1;
-    await setDoc(doc(db, "classes", id), {name, order, leaders:[], leaderEmails:{}});
+    const nm = YEAR_NAMES[y] + (dept ? " · " + dept : (name ? " · " + name : ""));
+    await setDoc(doc(db, "classes", id), {name:nm, order, year:y, deptName:dept, active:false, soonMsg:"", leaders:[], leaderEmails:{}});
     await loadClasses();
   }, "اتضافت الفرقة");
 }
@@ -271,15 +288,15 @@ async function save(){
 
 function render(){
   if (!user) { renderLogin(); return; }
-  let h = '<div class="card row" style="background:#ecfdf9;border-color:#14b8a6"><div><div class="line">' + (isOwner() ? "صاحب الموقع" : "ليدر") + '</div><div class="muted">' + esc(user.email || "") + '</div></div><button class="sm" id="out">خروج</button></div>';
+  let h = '<div class="hdr row"><div><div class="line">' + (isOwner() ? "صاحب الموقع" : "ليدر") + '</div><div class="muted">' + esc(user.email || "") + '</div></div><button class="sm" id="out">خروج</button></div>';
   if (msg) h += '<div class="card err">' + esc(msg) + '</div>';
   if (!classes.length) {
-    if (isOwner()) h += '<div class="card"><div class="line">لسه مفيش فرق</div><div class="muted" style="margin:6px 0 12px">دوس مرة واحدة وهتتعمل: الأولى، الثانية، الثالثة، الرابعة محاسبة، الرابعة إدارة أعمال. تقدر تغير الأسماء وتضيف وتحذف بعدين.</div><button class="btn" id="mkall" ' + (busy ? "disabled" : "") + '>إنشاء الفرق الخمسة</button></div>';
+    if (isOwner()) h += '<div class="card"><div class="line">لسه مفيش فرق</div><div class="muted" style="margin:6px 0 12px">دوس مرة واحدة وهتتعمل: الأولى، الثانية، الثالثة، والرابعة بقسميها (محاسبة وإدارة أعمال). الأولى والتانية والتالتة تبدأ «قريبًا»، والرابعة إدارة أعمال «شغالة».</div><button class="btn" id="mkall" ' + (busy ? "disabled" : "") + '>إنشاء الفرق الخمسة</button></div>';
     else h += '<div class="card">حسابك مش متضاف على فرقة. كلم صاحب الموقع.</div>';
     root.innerHTML = h; bind(); return;
   }
   if (classes.length > 1) {
-    h += '<div style="display:flex;flex-wrap:wrap;margin-bottom:6px">' + classes.map(c => '<button class="chip ' + (cls && c.id === cls.id ? "on" : "") + '" data-cls="' + esc(c.id) + '">' + esc(c.name) + '</button>').join("") + '</div>';
+    h += '<div style="display:flex;flex-wrap:wrap;margin-bottom:6px">' + classes.map(c => '<button class="chip ' + (cls && c.id === cls.id ? "on" : "") + '" data-cls="' + esc(c.id) + '">' + esc(clsTitle(c)) + '</button>').join("") + '</div>';
   }
   const tabs = [["slots","المحاضرات"],["tasks","التكليفات"],["subjects","الشرح"]];
   if (isOwner()) tabs.push(["classes","الفرق"]);
@@ -298,14 +315,49 @@ function render(){
   root.innerHTML = h; bind();
 }
 
+const YEAR_NAMES = {1:"الفرقة الأولى",2:"الفرقة الثانية",3:"الفرقة الثالثة",4:"الفرقة الرابعة"};
+const YEAR_COLOR = {1:"#2563eb",2:"#7c3aed",3:"#ea580c",4:"#0f766e"};
+let clsDraft = {};
+function clsTitle(c){
+  const y = +c.year, d = (c.deptName || "").trim();
+  if (!y) return c.name || c.id;
+  return YEAR_NAMES[y] + (d ? " · " + d : "");
+}
+function dft(c, k, def){
+  const d = clsDraft[c.id] || {};
+  if (d[k] !== undefined) return d[k];
+  return (c[k] !== undefined && c[k] !== null) ? c[k] : def;
+}
+function saveClass(id){
+  const d = clsDraft[id] || {};
+  return run(async () => {
+    const y = +d.year || 0, dn = (d.deptName || "").trim();
+    const nm = YEAR_NAMES[y] ? (YEAR_NAMES[y] + (dn ? " · " + dn : "")) : ((cls && cls.id === id && cls.name) ? cls.name : id);
+    await updateDoc(doc(db, "classes", id), {year:y, deptName:dn, active:d.active !== false, soonMsg:(d.soonMsg || "").trim(), name:nm});
+    delete clsDraft[id];
+    await loadClasses();
+  }, "اتحفظت إعدادات الفرقة");
+}
+
 function renderClasses(){
   let h = '<div class="muted" style="margin-bottom:8px">كل فرقة ليها محاضراتها وتكليفاتها وشرحها وقادتها. دوس «إدارة» على الفرقة.</div>';
+  if (isOwner()) h += '<div class="card" style="background:#fff8e8;border-color:#f0dcae"><div class="line">حالة الفرق في الموقع</div><div class="muted" style="margin-top:4px">«قريبًا» يعني الطالب يشوف «انتظر التحديث القادم» بدل الجدول. حوّل الفرقة «شغالة» بعد ما تملأ جدولها.</div></div>';
   classes.forEach(c => {
     const open = mgrOpen === c.id;
-    h += '<div class="card"><div class="row"><div class="flex1"><div class="line ell">' + esc(c.name) + '</div><div class="muted">' + c.leaders.length + ' ليدر</div></div>' +
+    const y = +dft(c, "year", 0) || 0;
+    const act = dft(c, "active", true) !== false;
+    const col = YEAR_COLOR[y] || "#0f766e";
+    h += '<div class="card cl" style="border-color:' + col + '"><div class="row"><div class="flex1"><div class="line">' + esc(clsTitle(c)) + '</div>' +
+      '<div class="muted" style="margin-top:5px"><span class="pill ' + (act ? "g" : "y") + '">' + (act ? "شغالة" : "قريبًا") + '</span> <span style="margin-right:6px">' + c.leaders.length + ' ليدر</span></div></div>' +
       '<button class="sm" data-edit="' + esc(c.id) + '">فتح</button><button class="sm" data-mgr="' + esc(c.id) + '">' + (open ? "تم" : "إدارة") + '</button></div>';
     if (open) {
-      h += '<div style="border-top:1px solid #e1ebe7;margin-top:12px;padding-top:6px"><label>اسم الفرقة</label><div class="row"><input id="rn_' + esc(c.id) + '" value="' + esc(c.name) + '"><button class="sm" data-rename="' + esc(c.id) + '">حفظ الاسم</button></div>';
+      h += '<div style="border-top:1px dashed #e1ebe7;margin-top:12px;padding-top:4px">';
+      h += '<label>السنة</label><select data-cf="year" data-cid="' + esc(c.id) + '">' +
+        [1,2,3,4].map(n => '<option value="' + n + '" ' + (y === n ? "selected" : "") + '>' + YEAR_NAMES[n] + '</option>').join("") + '</select>';
+      h += '<label>القسم (سيبه فاضي لو الفرقة كلها على بعضها)</label><input data-cf="deptName" data-cid="' + esc(c.id) + '" value="' + esc(dft(c, "deptName", "")) + '" placeholder="مثال: إدارة أعمال">';
+      h += '<label>حالتها في الموقع</label><div class="tog"><button class="' + (!act ? "b" : "") + '" data-ca="0|' + esc(c.id) + '">قريبًا</button>'<button class="' + (act ? "b g" : "") + '" data-ca="1|' + esc(c.id) + '">شغالة</button></div>';
+      h += '<label>رسالة «قريبًا»</label><input data-cf="soonMsg" data-cid="' + esc(c.id) + '" value="' + esc(dft(c, "soonMsg", "")) + '" placeholder="انتظر التحديث القادم">';
+      h += '<div style="margin-top:12px"><button class="btn" data-savecls="' + esc(c.id) + '" ' + (busy ? "disabled" : "") + '>حفظ إعدادات الفرقة</button></div>';
       h += '<div class="grp">القادة</div>';
       if (!c.leaders.length) h += '<div class="muted">مفيش ليدر لسه.</div>';
       c.leaders.forEach(u => {
@@ -317,12 +369,15 @@ function renderClasses(){
       h += '<label>إضافة ليدر (إيميل)</label><input dir="ltr" id="le_' + esc(c.id) + '" type="email" inputmode="email" placeholder="leader@example.com">' +
         '<label>باسورد ليه (6 حروف أو أكتر)</label><div class="row"><input dir="ltr" id="lp_' + esc(c.id) + '" placeholder="اكتبه أو دوس اقتراح"><button class="sm" data-gen="' + esc(c.id) + '">اقتراح</button></div>' +
         '<div style="margin-top:10px"><button class="btn" data-addleader="' + esc(c.id) + '" ' + (busy ? "disabled" : "") + '>إضافة الليدر</button></div>' +
-        '<div class="muted" style="margin-top:6px">ابعتله الإيميل والباسورد. هيدخل على نفس صفحة الليدر ويشوف فرقته بس.</div>' +
+        '<div class="muted" style="margin-top:6px">ابعتله الإيميل والباسورد. هيدخل على نفس الصفحة ويشوف فرقته بس.</div>' +
         '<div style="margin-top:16px"><button class="sm del" data-rmclass="' + esc(c.id) + '">حذف الفرقة</button></div></div>';
     }
     h += '</div>';
   });
-  h += '<div class="card"><label>إضافة فرقة جديدة</label><input id="newcls" placeholder="مثال: الفرقة الثانية - محاسبة"><div style="margin-top:10px"><button class="btn" id="addcls" ' + (busy ? "disabled" : "") + '>إضافة الفرقة</button></div></div>';
+  h += '<div class="card"><label>إضافة فرقة جديدة</label><input id="newcls" placeholder="اسم للتعريف بس"><label>السنة</label><select id="newyear">' +
+    [1,2,3,4].map(n => '<option value="' + n + '">' + YEAR_NAMES[n] + '</option>').join("") + '</select>' +
+    '<label>القسم (اختياري)</label><input id="newdept" placeholder="مثال: محاسبة">' +
+    '<div style="margin-top:10px"><button class="btn" id="addcls" ' + (busy ? "disabled" : "") + '>إضافة الفرقة</button></div></div>';
   return h;
 }
 
@@ -403,7 +458,10 @@ function bind(){
   q("[data-rmleader]", b => b.onclick = () => { const p = b.dataset.rmleader.split("|"); removeLeader(p[0], p[1]); });
   q("[data-reset]", b => b.onclick = () => resetLeader(b.dataset.reset));
   q("[data-gen]", b => b.onclick = () => { const ch = "abcdefghjkmnpqrstuvwxyz23456789"; let p = ""; for (let i = 0; i < 8; i++) p += ch[Math.floor(Math.random() * ch.length)]; document.getElementById("lp_" + b.dataset.gen).value = p; });
-  const ac = document.getElementById("addcls"); if (ac) ac.onclick = () => addClass(document.getElementById("newcls").value);
+  q("[data-cf]", i => { const fn = () => { const id = i.dataset.cid; clsDraft[id] = clsDraft[id] || {}; clsDraft[id][i.dataset.cf] = i.value; }; i.oninput = fn; i.onchange = fn; });
+  q("[data-ca]", b => b.onclick = () => { const p = b.dataset.ca.split("|"); clsDraft[p[1]] = clsDraft[p[1]] || {}; clsDraft[p[1]].active = p[0] === "1"; render(); });
+  q("[data-savecls]", b => b.onclick = () => saveClass(b.dataset.savecls));
+  const ac = document.getElementById("addcls"); if (ac) ac.onclick = () => addClass(document.getElementById("newcls").value, document.getElementById("newyear").value, document.getElementById("newdept").value);
   const im = document.getElementById("imp"); if (im) im.onclick = importSeed;
   const sv = document.getElementById("save"); if (sv) sv.onclick = save;
   q("[data-t]", b => b.onclick = () => { tab = b.dataset.t; openId = null; msg = ""; render(); });
