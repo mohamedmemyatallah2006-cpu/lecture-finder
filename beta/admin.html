@@ -45,6 +45,15 @@ button{font-family:inherit;cursor:pointer}
 .grp{font-size:14px;font-weight:800;color:#0f766e;margin:14px 0 6px}
 .toast{position:fixed;bottom:80px;right:50%;transform:translateX(50%);background:#14302c;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;font-weight:700;z-index:9}
 
+.box{border:1px solid #e1ebe7;border-radius:12px;padding:10px;margin:8px 0;background:#fbfdfd}
+.boxhead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.boxgrip{color:#9db8b2}
+.boxnum{background:#0f766e;color:#fff;border-radius:999px;min-width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex:none}
+.boxbtns{margin-inline-start:auto;display:flex;gap:6px}
+.boxbtns .sm{padding:3px 10px;font-size:13px}
+.box input{margin-bottom:8px}
+.box textarea{min-height:80px}
+.addbox{width:100%;padding:11px;border-style:dashed;margin-top:2px}
 .hdr{background:linear-gradient(135deg,#0b5d56,#0f766e 55%,#c9973b 140%);color:#fff;border-radius:0 0 26px 26px;padding:16px 16px 18px;margin:-12px -12px 14px;position:relative;overflow:hidden}
 .hdr:before{content:"";position:absolute;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.1);left:-50px;top:-70px}
 .hdr .line,.hdr .muted{position:relative}.hdr .muted{color:#cfeae4}
@@ -349,7 +358,7 @@ async function save(){
     };
     put("slots", data.slots, x => ({day:+x.day, start:+x.start, end:+x.end, course:x.course || "", teacher:x.teacher || "", room:x.room || "", kind:x.kind || "محاضرة"}));
     put("tasks", data.tasks, x => { const o = {subjectId:x.subjectId || "", title:x.title || "", due:x.due || ""}; if (x.open) o.open = x.open; if (x.link) { o.link = x.link; o.linkLabel = x.linkLabel || "فتح اللينك"; } return o; });
-    put("subjects", data.subjects, x => ({name:x.name || "", order:+x.order || 0, sections:x.sections || [], plan:x.plan || []}));
+    put("subjects", data.subjects, x => ({name:x.name || "", order:+x.order || 0, sections:(x.sections || []).map(z => ({t:z.t || "", p:z.p || ""})), plan:x.plan || []}));
     await b.commit();
     await loadData(); msg = ""; toast("اتحفظ. الموقع هيتحدث على طول");
   } catch(e){ msg = friendly(e); toast("ماتحفظش"); }
@@ -507,12 +516,28 @@ function renderTasks(){
   return h;
 }
 
+function renderBoxes(su){
+  const secs = su.sections || [];
+  let h = '<label>مربعات الشرح (' + secs.length + ')</label>';
+  secs.forEach((sec, i) => {
+    h += '<div class="box"><div class="boxhead"><span class="boxgrip">☰</span><span class="boxnum">' + (i + 1) + '</span><span class="boxbtns">';
+    if (i > 0) h += '<button class="sm" data-boxmove="' + su._id + '|' + i + '|-1" title="طلع فوق">▲</button>';
+    if (i < secs.length - 1) h += '<button class="sm" data-boxmove="' + su._id + '|' + i + '|1" title="نزل تحت">▼</button>';
+    h += '<button class="sm del" data-boxrm="' + su._id + '|' + i + '" title="حذف المربع">✕</button></span></div>' +
+      '<input data-sect="' + su._id + '|' + i + '" placeholder="عنوان المربع (اختياري)" value="' + esc(sec.t || "") + '">' +
+      '<textarea data-secp="' + su._id + '|' + i + '" placeholder="اكتب الشرح هنا...">' + esc(sec.p || "") + '</textarea></div>';
+  });
+  h += '<button class="sm addbox" data-addbox="' + su._id + '">+ إضافة مربع</button>';
+  return h;
+}
+
 function renderSubjects(){
   let h = '<div class="muted" style="margin-bottom:8px">اسم المادة، والمطلوب والملغي منها (سطر لكل فصل بالشكل: الفصل | المطلوب).</div>';
   data.subjects.forEach(su => {
     const plan = (su.plan || []).map(p => p.c + " | " + p.s).join("\n");
     h += '<div class="card"><label>اسم المادة</label><input data-f="name" data-id="' + su._id + '" data-c="subjects" value="' + esc(su.name) + '">' +
       '<label>المقرر (اختياري)</label><textarea data-plan="' + su._id + '" placeholder="الفصل الأول | كله معانا">' + esc(plan) + '</textarea>' +
+      renderBoxes(su) +
       '<div style="margin-top:10px"><button class="sm del" data-rmsub="' + su._id + '">حذف المادة</button></div></div>';
   });
   h += '<button class="sm" style="width:100%;padding:12px" id="addsub">+ إضافة مادة</button>';
@@ -559,6 +584,41 @@ function bind(){
   q("textarea[data-plan]", t => t.oninput = () => {
     const x = find("subjects", t.dataset.plan);
     x.plan = t.value.split("\n").map(l => l.trim()).filter(Boolean).map(l => { const p = l.split("|"); return {c:(p[0] || "").trim(), s:(p.slice(1).join("|") || "").trim()}; });
+    dirty = true;
+    const sv2 = document.getElementById("save"); if (sv2) { sv2.disabled = false; sv2.textContent = "حفظ التعديلات"; }
+  });
+  q("[data-boxmove]", b => b.onclick = () => {
+    const p = b.dataset.boxmove.split("|");
+    const x = find("subjects", p[0]); if (!x || !x.sections) return;
+    const i = +p[1], j = i + (+p[2]);
+    if (j < 0 || j >= x.sections.length) return;
+    const tmp = x.sections[i]; x.sections[i] = x.sections[j]; x.sections[j] = tmp;
+    dirty = true; render();
+  });
+  q("[data-boxrm]", b => b.onclick = () => {
+    if (!confirm("تحذف المربع ده؟")) return;
+    const p = b.dataset.boxrm.split("|");
+    const x = find("subjects", p[0]); if (!x || !x.sections) return;
+    x.sections.splice(+p[1], 1);
+    dirty = true; render();
+  });
+  q("[data-addbox]", b => b.onclick = () => {
+    const x = find("subjects", b.dataset.addbox); if (!x) return;
+    x.sections = x.sections || [];
+    x.sections.push({t:"", p:""});
+    dirty = true; render();
+  });
+  q("input[data-sect]", i => i.oninput = () => {
+    const p = i.dataset.sect.split("|");
+    const x = find("subjects", p[0]); if (!x || !x.sections || !x.sections[+p[1]]) return;
+    x.sections[+p[1]].t = i.value;
+    dirty = true;
+    const sv2 = document.getElementById("save"); if (sv2) { sv2.disabled = false; sv2.textContent = "حفظ التعديلات"; }
+  });
+  q("textarea[data-secp]", t => t.oninput = () => {
+    const p = t.dataset.secp.split("|");
+    const x = find("subjects", p[0]); if (!x || !x.sections || !x.sections[+p[1]]) return;
+    x.sections[+p[1]].p = t.value;
     dirty = true;
     const sv2 = document.getElementById("save"); if (sv2) { sv2.disabled = false; sv2.textContent = "حفظ التعديلات"; }
   });
