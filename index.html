@@ -49,6 +49,8 @@ a{color:var(--teal)}
 
 .next{background:linear-gradient(135deg,#fdf3dd,#fff8e8);border:2px solid var(--gold);box-shadow:0 8px 22px rgba(201,151,59,.28)}
 .next .room{background:var(--gold)}
+
+.qlink{display:inline-block;background:var(--teal);color:#fff;border-radius:20px;padding:2px 14px;font-size:14px;font-weight:700;text-decoration:none;margin-top:6px}
 </style>
 </head>
 <body>
@@ -120,7 +122,7 @@ var EXAMS = [
 // شرح المواد: كل مادة ليها صفحة. ضيف الشرح في sections بالشكل ده:
 // {t:"عنوان الجزء", p:"الشرح هنا"}
 // التكليفات والبحوث: ضيفها في tasks بالشكل ده (due اختياري، سيبه فاضي لو مفيش ميعاد):
-// {t:"اسم التكليف", due:"ميعاد التسليم لو فيه"}
+// {t:"اسم التكليف", due:"ميعاد التسليم لو فيه", open:"ميعاد الفتح لو فيه", link:"لينك لو فيه", linkLabel:"اسم الزر"}
 // المقرر المطلوب والملغي: ضيفه في plan بالشكل ده: {c:"الفصل", s:"الحالة"}
 var SUBJECTS = [
   {id:"strategy",name:"الإدارة الاستراتيجية",sections:[],tasks:[],plan:[
@@ -131,7 +133,7 @@ var SUBJECTS = [
     {c:"الفصل الخامس", s:"كله معانا ما عدا العوامل المؤثرة في تحديد الغايات والأهداف، ومراجعة واختبار الغايات"}
   ]},
   {id:"orgtheory",name:"نظريات التنظيم",sections:[],tasks:[
-    {t:"كويز رقم (2) على المنصة (Moodle)", due:"الجمعة 4 ديسمبر، 6:00 م"}
+    {t:"كويز رقم (2) على المنصة", open:"الجمعة 27 نوفمبر، 6:00 م", due:"الجمعة 4 ديسمبر، 6:00 م", link:"https://www.kfs-book.com/mod/assign/view.php?id=3161", linkLabel:"فتح الكويز"}
   ]},
   {id:"quality",name:"إدارة الجودة",sections:[],tasks:[]},
   {id:"mktresearch",name:"بحوث التسويق",sections:[],tasks:[
@@ -229,7 +231,7 @@ document.getElementById("subjects").innerHTML = sl;
 function tasksList(x){
   var t = '<ol class="tasks">';
   x.tasks.forEach(function(k){
-    t += "<li>" + k.t + (k.due ? '<br><span class="due">تسليم: ' + k.due + "</span>" : "") + "</li>";
+    t += "<li>" + k.t + (k.open ? '<br><span class="due">يفتح: ' + k.open + "</span>" : "") + (k.due ? '<br><span class="due">' + (k.open ? "يقفل: " : "تسليم: ") + k.due + "</span>" : "") + (k.link ? '<br><a class="qlink" href="' + k.link + '" target="_blank" rel="noopener">' + (k.linkLabel || "افتح") + "</a>" : "") + "</li>";
   });
   return t + "</ol>";
 }
