@@ -64,20 +64,61 @@ button{font-family:inherit;cursor:pointer}
 <body>
 <div class="wrap" id="app"><div class="card">جاري التحميل...</div></div>
 <script>
-/* شاشة الدخول بتظهر فورًا من غير ما نستنى ملفات فايربيز */
+/* شاشة الدخول بتظهر فورًا، وبس لو مفيش جلسة محفوظة (عشان ميحصلش فلاش للي داخل) */
 (function(){
   var a = document.getElementById("app");
   if (!a) return;
-  a.innerHTML = '<div class="card" style="margin-top:20px"><h1>دخول الليدر</h1><div class="sub">محاضرتي فين؟</div>'
+  var LOGIN = '<div class="card" style="margin-top:20px"><h1>دخول الليدر</h1><div class="sub">محاضرتي فين؟</div>'
     + '<label>الإيميل</label><input id="em" type="email" inputmode="email" autocomplete="username" dir="ltr">'
     + '<label>الباسورد</label><input id="pw" type="password" autocomplete="current-password" dir="ltr">'
     + '<div style="height:14px"></div><button class="btn" id="go" disabled>جاري التجهيز…</button>'
     + '<div class="muted" style="margin-top:10px">بنوصّل بالسيرفر. اكتب إيميلك وباسوردك، والزرار هيشتغل لوحده.</div></div>';
-})();
-</script>
+  window.__lfShowLogin = function(){
+    if (window.__lfAuthResolved || window.__lfFailed || window.__lfLoginShown) return;
+    var el = document.getElementById("app");
+    if (!el || el.getAttribute("data-ready") === "1") return;
+    window.__lfLoginShown = true;
+    el.innerHTML = LOGIN;
+  };
+  function hint(cb){
+    var done = false;
+    function fin(v){ if (done) return; done = true; cb(v); }
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf("firebase:authUser:") === 0) return fin(true);
+      }
+    } catch(e){}
+    try {
+      var req = indexedDB.open("firebaseLocalStorageDb");
+      req.onupgradeneeded = function(){ try { req.transaction.abort(); } catch(e){} };
+      req.onerror = function(){ fin(false); };
+      req.onblocked = function(){ fin(false); };
+      req.onsuccess = function(){
+        var db = req.result;
+        try {
+          if (db.objectStoreNames.contains("firebaseLocalStorage")) {
+            var c = db.transaction("firebaseLocalStorage", "readonly").objectStore("firebaseLocalStorage").count();
+            c.onsuccess = function(){ try{db.close();}catch(e){} fin(c.result > 0); };
+            c.onerror = function(){ try{db.close();}catch(e){} fin(false); };
+            return;
+          }
+        } catch(e){}
+        try { db.close(); } catch(e){}
+        fin(false);
+      };
+      setTimeout(function(){ fin(false); }, 350);
+    } catch(e){ fin(false); }
+  }
+  hint(function(has){
+    if (has) return; /* فيه جلسة: نسيب «جاري التحميل...» لحد ما فايربيز يرد */
+    setTimeout(function(){ window.__lfShowLogin(); }, 250);
+  });
+})();</script>
 <script>
 (function(){
   function fail(t){
+    window.__lfFailed = true;
     var a = document.getElementById("app");
     if (!a || a.getAttribute("data-ready") === "1") return;
     a.innerHTML = '<div class="card"><div class="line">الصفحة مش عارفة تفتح</div><div class="muted" style="margin:8px 0 14px">' + t + '</div><button class="btn" onclick="location.reload()">جرب تاني</button></div>';
@@ -524,6 +565,7 @@ function bind(){
 }
 
 onAuthStateChanged(auth, async u => {
+  window.__lfAuthResolved = true;
   user = u; busy = false;
   if (!u) { cls = null; classes = []; data = null; render(); return; }
   root.innerHTML = '<div class="card">جاري التحميل...</div>';
