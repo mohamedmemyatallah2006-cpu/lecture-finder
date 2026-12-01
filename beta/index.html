@@ -397,7 +397,7 @@ function loadFirestore(){
                   if (su.id === x.subjectId) su.tasks.push({t:x.title, due:x.due, open:x.open, link:x.link, linkLabel:x.linkLabel});
                 });
               });
-              if (slots.length || subjects.length) map[c.id] = {slots:slots, subjects:(subjects.length ? subjects : null), exams:[], showExams:false};
+              map[c.id] = {slots:slots, subjects:subjects, exams:[], showExams:false};
             });
           });
         });
@@ -405,6 +405,31 @@ function loadFirestore(){
       });
     });
   });
+}
+
+function showPicker(){
+  if (document.getElementById("picker")) return;
+  var ov = document.createElement("div");
+  ov.id = "picker";
+  ov.style.cssText = "position:fixed;inset:0;background:rgba(15,40,36,.72);z-index:60;display:flex;align-items:center;justify-content:center;padding:18px";
+  var box = document.createElement("div");
+  box.style.cssText = "background:#fff;border-radius:20px;padding:20px;width:100%;max-width:380px;max-height:86vh;overflow:auto";
+  var t = document.createElement("div");
+  t.textContent = "إنت في أنهي فرقة؟";
+  t.style.cssText = "font-size:20px;font-weight:900;margin-bottom:4px";
+  var p = document.createElement("div");
+  p.textContent = "اختار مرة واحدة وهفتكرها.";
+  p.style.cssText = "color:#5b6f6b;font-size:14px;margin-bottom:14px";
+  box.appendChild(t); box.appendChild(p);
+  CLASSES.forEach(function(c){
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = c.name;
+    b.style.cssText = "display:block;width:100%;margin:8px 0;padding:14px;border-radius:14px;border:1px solid #0f766e;background:#fff;color:#0f766e;font-family:inherit;font-size:17px;font-weight:800;cursor:pointer";
+    b.addEventListener("click", function(){ selectClass(c.id); ov.remove(); });
+    box.appendChild(b);
+  });
+  ov.appendChild(box);
+  document.body.appendChild(ov);
 }
 
 function startSplash(){
@@ -421,24 +446,32 @@ function boot(){
   var ids = CLASSES.map(function(c){ return c.id; });
   currentClass = (chosen && ids.indexOf(chosen) >= 0) ? chosen : CLASSES[0].id;
 
-  // بنعرض البيانات الاحتياطية على طول، عشان الصفحة عمرها ما تبقى فاضية
-  renderAll();
+  // بنعرض البيانات الاحتياطية على طول، إلا لو الطالب اختار فرقة تانية (عشان ميشوفش جدول فرقة غلط)
+  var hold = !!(FIREBASE_CONFIG && chosen && chosen !== "y4");
+  if (!hold) renderAll();
   startSplash();
 
   if (!FIREBASE_CONFIG) return;
 
   var giveUp = new Promise(function(resolve){ setTimeout(function(){ resolve(null); }, 8000); });
   Promise.race([loadFirestore(), giveUp]).then(function(res){
-    if (!res || !res.classes || !res.classes.length) return;
+    if (!res || !res.classes || !res.classes.length){ if (hold){ currentClass = "y4"; renderAll(); } return; }
     CLASSES = res.classes;
     Object.keys(res.map).forEach(function(k){
-      var m = res.map[k], base = classData[k] || {};
-      classData[k] = {slots:(m.slots.length ? m.slots : (base.slots || [])), subjects:(m.subjects || base.subjects || []), exams:base.exams || [], showExams:base.showExams || false};
+      var m = res.map[k], base = classData[k];
+      if (!m.slots.length && !m.subjects.length && base){ return; }
+      classData[k] = {slots:m.slots, subjects:m.subjects, exams:[], showExams:false};
     });
+    var saved2 = null;
+    try { saved2 = localStorage.getItem("lf_class"); } catch(e){}
     var ids2 = CLASSES.map(function(c){ return c.id; });
-    if (ids2.indexOf(currentClass) < 0) currentClass = CLASSES[0].id;
+    var needPick = false;
+    if (saved2 && ids2.indexOf(saved2) >= 0) currentClass = saved2;
+    else { currentClass = CLASSES[0].id; needPick = CLASSES.length > 1; }
+    CLASSES.forEach(function(c){ if (!classData[c.id]) classData[c.id] = {slots:[], subjects:[], exams:[], showExams:false}; });
+    if (needPick) showPicker();
     renderAll();
-  }).catch(function(){});
+  }).catch(function(){ if (hold){ currentClass = "y4"; renderAll(); } });
 }
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
