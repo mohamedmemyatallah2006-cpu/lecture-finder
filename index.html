@@ -46,6 +46,7 @@ a{color:var(--teal)}
 .card a{text-decoration:none;display:block;color:inherit}
 .card a .room{background:#e6f4f1;color:var(--teal)}
 .step{margin:10px 0}
+.secnum{background:var(--teal);color:#fff;border-radius:999px;min-width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex:none}
 #splash{position:fixed;inset:0;background:radial-gradient(circle at 50% 35%,var(--teal),var(--deep));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10;transition:opacity .5s}
 #splash.hide{opacity:0;pointer-events:none}
 #splash .by{font-size:14px;color:#b8e6df}
@@ -533,6 +534,10 @@ function renderAbout(){
   window.scrollTo(0, 0);
 }
 
+function lfEsc(v){
+  return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
 function showRoute(){
   if (VIEW !== "home"){ var sj = document.getElementById("subject"); if (sj) sj.style.display = "none"; return; }
   var id = location.hash.replace("#", "");
@@ -554,8 +559,12 @@ function showRoute(){
   if (!sub.sections || sub.sections.length === 0){
     h += '<div class="note">شرح المادة دي لسه هيتضاف، وهنجهزه على منهجكم.</div>';
   }
-  (sub.sections || []).forEach(function(sec){
-    h += "<h2>" + sec.t + '</h2><p class="step">' + sec.p + "</p>";
+  (sub.sections || []).forEach(function(sec, i){
+    h += '<div class="card"><div class="row" style="justify-content:flex-start;gap:10px;align-items:center"><span class="secnum">' + (i + 1) + '</span>' +
+      (sec.t ? '<span class="name">' + lfEsc(sec.t) + '</span>' : '') +
+      '</div>' +
+      (sec.p ? '<div class="who" style="margin-top:6px">' + lfEsc(sec.p).replace(/\n/g, "<br>") + '</div>' : '') +
+      '</div>';
   });
   box.innerHTML = h;
   home.style.display = "none"; box.style.display = "";
