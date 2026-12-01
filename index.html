@@ -295,6 +295,24 @@ function hourText(h){
 }
 function rangeText(s){ return "من " + hourText(s.start) + " إلى " + hourText(s.end); }
 
+// ===== ترتيب المحاضرات حسب وقت البداية =====
+// بنحوّل وقت البداية لدقايق، سواء كان رقم (9.5) أو نص ("9:30")، وبعدها بنرتب تصاعدي.
+function startMin(s){
+  var v = s ? s.start : null;
+  if (typeof v === "number" && isFinite(v)) return v * 60;
+  var t = String(v == null ? "" : v).trim();
+  var m = t.match(/^(\d{1,2})[:.](\d{2})$/);
+  if (m) return (+m[1]) * 60 + (+m[2]);
+  var f = parseFloat(t);
+  return isFinite(f) ? f * 60 : 1e9;
+}
+// ترتيب ثابت: اللي بيبدأ بدري الأول، ولو الوقتين زي بعض بيفضلوا بترتيبهم الأصلي.
+function sortSlots(list){
+  return list.map(function(s, i){ return {s: s, i: i}; })
+    .sort(function(a, b){ var d = startMin(a.s) - startMin(b.s); return d !== 0 ? d : (a.i - b.i); })
+    .map(function(x){ return x.s; });
+}
+
 function cairoNow(){
   var p = new Intl.DateTimeFormat("en-US",{timeZone:"Africa/Cairo",weekday:"short",hour:"numeric",minute:"numeric",hourCycle:"h23"}).formatToParts(new Date());
   var o = {};
@@ -352,7 +370,7 @@ function renderDays(){
   var out = "";
   days.forEach(function(day){
     out += '<div class="daybox"><h2>' + (titles[day] || DAYS[day]) + "</h2>";
-    d.slots.filter(function(s){ return s.day === day; }).forEach(function(s){
+    sortSlots(d.slots.filter(function(s){ return s.day === day; })).forEach(function(s){
       out += cardHtml(s, rangeText(s) + "، " + s.who, "");
     });
     out += "</div>";
@@ -620,7 +638,7 @@ function loadFirestore(){
                   if (su.id === x.subjectId) su.tasks.push({t:x.title, due:x.due, open:x.open, link:x.link, linkLabel:x.linkLabel});
                 });
               });
-              map[c.id] = {slots:slots, subjects:subjects, exams:[], showExams:false};
+              map[c.id] = {slots:sortSlots(slots), subjects:subjects, exams:[], showExams:false};
             });
           });
         });
