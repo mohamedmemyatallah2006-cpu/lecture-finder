@@ -208,6 +208,9 @@ function friendly(e){
   const c = (e && e.code) || "";
   if (c.includes("invalid-credential") || c.includes("wrong-password") || c.includes("user-not-found") || c.includes("invalid-email")) return "الإيميل أو الباسورد غلط";
   if (c.includes("too-many")) return "محاولات كتير. استنى شوية وجرب تاني";
+  if (c.includes("email-already-in-use")) return "الإيميل ده عليه حساب بالفعل. لو ده حساب ليدر قديم، اكتب باسوره الصح وهنربطه بالفرقة. لو مش فاكره، استخدم إيميل تاني.";
+  if (c.includes("weak-password")) return "الباسورد قصير، لازم 6 حروف أو أكتر";
+  if (c.includes("operation-not-allowed") || c.includes("admin-restricted-operation")) return "تسجيل الحسابات الجديدة مقفول في إعدادات فايربيز. افتح Authentication ثم Settings وشغّل إنشاء الحسابات.";
   if (c.includes("permission-denied")) return "مفيش صلاحية للتعديل ده على الحساب ده";
   if (c.includes("unauthorized-domain")) return "الدومين مش مضاف في Authorized domains في فايربيز";
   if (c.includes("network")) return "النت واقف. جرب تاني";
@@ -304,8 +307,17 @@ function addLeader(id, email, pass){
   return run(async () => {
     let secApp; try { secApp = initializeApp(CONFIG, "sec"); } catch(e){ secApp = (await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js")).getApp("sec"); }
     const secAuth = getAuth(secApp);
-    const cred = await createUserWithEmailAndPassword(secAuth, email, pass);
-    const newUid = cred.user.uid;
+    let newUid;
+    try {
+      const cred = await createUserWithEmailAndPassword(secAuth, email, pass);
+      newUid = cred.user.uid;
+    } catch(e){
+      // لو الإيميل عليه حساب بالفعل، مش بنعمل حساب جديد: بندخل بيه وبنربط الـ uid بالفرقة.
+      if (((e && e.code) || "").includes("email-already-in-use")){
+        const cred2 = await signInWithEmailAndPassword(secAuth, email, pass);
+        newUid = cred2.user.uid;
+      } else { throw e; }
+    }
     await signOut(secAuth);
     await updateDoc(doc(db, "classes", id), {leaders: arrayUnion(newUid), ["leaderEmails." + newUid]: email});
     await loadClasses();
@@ -547,7 +559,25 @@ function renderSubjects(){
 function find(c, id){ return data[c].find(x => x._id === id); }
 function bind(){
   const q = (s, fn) => root.querySelectorAll(s).forEach(fn);
-  const o = document.getElementById("out"); if (o) o.onclick = () => signOut(auth);
+  const o = document.getElementById("out");
+  if (o) o.onclick = async () => {
+    // الخروج لازم يقفل الجلسة في الصفحة حتى لو الطلب نفسه فشل (نت وحش مثلا)
+    o.disabled = true; o.textContent = "بيخرج...";
+    let failed = false;
+    try { await signOut(auth); } catch(e){ failed = true; }
+    try {
+      for (let i = localStorage.length - 1; i >= 0; i--){
+        const k = localStorage.key(i);
+        if (k && k.indexOf("firebase:authUser:") === 0) localStorage.removeItem(k);
+      }
+    } catch(e){}
+    try { if (window.indexedDB) indexedDB.deleteDatabase("firebaseLocalStorageDb"); } catch(e){}
+    user = null; cls = null; classes = []; data = null; clsDraft = {};
+    busy = false; dirty = false; tab = "slots"; mgrOpen = null; openId = null;
+    msg = failed ? "قفلنا الجلسة هنا. لو الصفحة رجعتك للحساب تاني، اعمل تحديث." : "";
+    render();
+    if (!failed) toast("خرجت من الحساب");
+  };
   const mka = document.getElementById("mkall"); if (mka) mka.onclick = createDefaults;
   q("[data-cls]", b => b.onclick = () => pickClass(b.dataset.cls));
   q("[data-edit]", b => b.onclick = async () => { await pickClass(b.dataset.edit); tab = "slots"; render(); });
