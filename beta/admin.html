@@ -119,9 +119,11 @@ button{font-family:inherit;cursor:pointer}
       setTimeout(function(){ fin(false); }, 350);
     } catch(e){ fin(false); }
   }
+  var signedOut = false;
+  try { signedOut = localStorage.getItem("lf_signed_out") === "1"; } catch(e){}
   hint(function(has){
-    if (has) return; /* فيه جلسة: نسيب «جاري التحميل...» لحد ما فايربيز يرد */
-    setTimeout(function(){ window.__lfShowLogin(); }, 250);
+    if (has && !signedOut) return; /* فيه جلسة حقيقية: نسيب «جاري التحميل...» لحد ما فايربيز يرد */
+    setTimeout(function(){ window.__lfShowLogin(); }, signedOut ? 0 : 250);
   });
 })();</script>
 <script>
@@ -487,7 +489,12 @@ function renderLogin(){
     const e = document.getElementById("em").value.trim(), p = document.getElementById("pw").value;
     if (!e || !p) { msg = "اكتب الإيميل والباسورد"; renderLogin(); return; }
     busy = true; msg = ""; renderLogin();
-    try { await signInWithEmailAndPassword(auth, e, p); } catch(err){ msg = friendly(err); busy = false; renderLogin(); }
+    try { localStorage.removeItem("lf_signed_out"); } catch(_){}
+    try { await signInWithEmailAndPassword(auth, e, p); }
+    catch(err){
+      try { localStorage.setItem("lf_signed_out", "1"); } catch(_){}
+      msg = friendly(err); busy = false; renderLogin();
+    }
   };
 }
 
@@ -563,8 +570,14 @@ function bind(){
   if (o) o.onclick = async () => {
     // الخروج لازم يقفل الجلسة في الصفحة حتى لو الطلب نفسه فشل (نت وحش مثلا)
     o.disabled = true; o.textContent = "بيخرج...";
+    // علامة الخروج: بتتكتب الأول خالص، وبتمنع أي جلسة محفوظة إنها ترجع تفتح اللوحة
+    try { localStorage.setItem("lf_signed_out", "1"); } catch(e){}
     let failed = false;
     try { await signOut(auth); } catch(e){ failed = true; }
+    try {
+      const appMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+      await signOut(getAuth(appMod.getApp("sec")));
+    } catch(e){ /* مفيش تطبيق تاني مفتوح */ }
     try {
       for (let i = localStorage.length - 1; i >= 0; i--){
         const k = localStorage.key(i);
@@ -656,6 +669,14 @@ function bind(){
 
 onAuthStateChanged(auth, async u => {
   window.__lfAuthResolved = true;
+  // لو المستخدم دوس خروج، الجلسة المحفوظة مش هترجع تفتح اللوحة
+  let out = false;
+  try { out = localStorage.getItem("lf_signed_out") === "1"; } catch(e){}
+  if (u && out) {
+    try { await signOut(auth); } catch(e){}
+    user = null; cls = null; classes = []; data = null; busy = false;
+    render(); return;
+  }
   user = u; busy = false;
   if (!u) { cls = null; classes = []; data = null; render(); return; }
   root.innerHTML = '<div class="card">جاري التحميل...</div>';
